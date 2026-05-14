@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rafzmin Dark Liquid</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --accent: #00f2ff; /* Neon Cyan */
+            --bg-dark: #02040a;
+            --glass: rgba(15, 23, 42, 0.6);
+            --gold: #ffcc33;
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--bg-dark); 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; overflow: hidden; position: relative;
+        }
+
+        /* Cairan Dinamis Background */
+        .liquid-bg {
+            position: absolute; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #02040a 100%);
+            z-index: -2;
+        }
+
+        .blob {
+            position: absolute; width: 400px; height: 400px;
+            background: linear-gradient(135deg, rgba(0, 242, 255, 0.2), rgba(99, 102, 241, 0.2));
+            filter: blur(80px); border-radius: 50%;
+            animation: float 10s infinite alternate ease-in-out;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-20%, -20%) scale(1); }
+            100% { transform: translate(20%, 20%) scale(1.2); }
+        }
+
+        .card { 
+            background: var(--glass); 
+            backdrop-filter: blur(30px) saturate(150%);
+            -webkit-backdrop-filter: blur(30px) saturate(150%);
+            width: 100%; max-width: 400px; height: 90vh;
+            border-radius: 35px; border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.05), inset 0 0 20px rgba(255,255,255,0.02);
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        .screen { display: none; flex-direction: column; height: 100%; width: 100%; }
+        .active { display: flex !important; }
+
+        /* Auth UI */
+        #auth-screen { justify-content: center; padding: 40px; text-align: center; }
+        .logo-vibe { font-size: 70px; color: var(--accent); margin-bottom: 10px; filter: drop-shadow(0 0 15px var(--accent)); }
+        
+        input { 
+            width: 100%; padding: 16px 22px; border: 1px solid rgba(255,255,255,0.05); 
+            border-radius: 18px; outline: none; background: rgba(0,0,0,0.4); 
+            color: white; margin-bottom: 15px; font-size: 14px;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(0, 242, 255, 0.2); }
+
+        .main-btn { 
+            width: 100%; padding: 18px; background: white; 
+            color: black; border: none; border-radius: 18px; cursor: pointer; 
+            font-weight: 800; font-size: 14px; transition: 0.3s;
+        }
+        .main-btn:hover { background: var(--accent); transform: translateY(-2px); }
+
+        /* Header */
+        .chat-header { padding: 25px; display: flex; align-items: center; gap: 15px; color: white; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .admin-tag { background: var(--gold); color: black; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 800; }
+
+        /* Kapsul Obsidian */
+        .capsule {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px; padding: 18px; margin: 10px 15px;
+            display: flex; align-items: center; cursor: pointer; transition: 0.3s;
+        }
+        .capsule:hover { border-color: var(--accent); background: rgba(0, 242, 255, 0.05); }
+
+        /* Message Bubbles */
+        #message-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .bubble { max-width: 80%; padding: 14px 18px; border-radius: 20px; color: white; font-size: 14px; line-height: 1.5; }
+        .msg-me { align-self: flex-end; background: var(--accent); color: black; border-bottom-right-radius: 4px; font-weight: 500; }
+        .msg-them { align-self: flex-start; background: rgba(255,255,255,0.08); border-bottom-left-radius: 4px; }
+
+        .footer { padding: 20px; background: rgba(0,0,0,0.5); display: flex; gap: 10px; }
+        .btn-send { background: var(--accent); width: 50px; height: 50px; border-radius: 15px; border: none; cursor: pointer; color: black; }
+        
+        .trash-icon { color: #ff4757; margin-left: auto; font-size: 16px; padding: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="liquid-bg"></div>
+<div class="blob"></div>
+
+<div class="card">
+    <!-- AUTH -->
+    <div id="auth-screen" class="screen active">
+        <div class="logo-vibe"><i class="fas fa-fingerprint"></i></div>
+        <h2 id="auth-title" style="color:white; margin-bottom:30px; letter-spacing: 5px; font-weight: 800;">RAFZMIN</h2>
+        
+        <input type="text" id="username" placeholder="Username (10 Char)">
+        <input type="password" id="password" placeholder="Passphrase">
+        
+        <button class="main-btn" onclick="handleAuth()" id="btn-label">AUTHENTICATE</button>
+        <p style="margin-top:25px; color:rgba(255,255,255,0.3); font-size: 12px;">
+            New access? <span onclick="toggleAuth()" style="color:var(--accent); cursor:pointer; font-weight:800" id="toggle-label">Register</span>
+        </p>
+    </div>
+
+    <!-- ADMIN INBOX -->
+    <div id="inbox-screen" class="screen">
+        <div class="chat-header">
+            <div style="flex:1">
+                <span class="admin-tag">SUPER USER</span>
+                <h3 style="margin-top:5px">RAFZMIN PANEL</h3>
+            </div>
+            <i class="fas fa-power-off" onclick="location.reload()" style="cursor:pointer; color: #ff4757"></i>
+        </div>
+        <div style="padding: 10px 15px; display: flex; justify-content: space-between;">
+             <button onclick="bulkDelete()" style="background:rgba(255,71,87,0.1); border: 1px solid #ff4757; color: #ff4757; border-radius: 8px; padding: 5px 12px; font-size: 10px; cursor: pointer;">WIPE SELECTED</button>
+             <label style="color:gray; font-size: 11px;"><input type="checkbox" id="select-all" onclick="toggleSelectAll()"> Select All</label>
+        </div>
+        <div id="inbox-list" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div id="chat-screen" class="screen">
+        <div class="chat-header">
+            <i class="fas fa-arrow-left" id="back-btn" onclick="backToInbox()" style="display:none; cursor:pointer; margin-right: 10px;"></i>
+            <div style="flex:1">
+                <strong id="chat-title" style="color:var(--accent)">Admin</strong>
+                <div style="font-size:10px; opacity: 0.5;">End-to-End Encrypted</div>
+            </div>
+            <i class="fas fa-circle" style="color: #00ff00; font-size: 8px; margin-right: 5px;"></i>
+        </div>
+        <div id="message-area"></div>
+        <div class="footer">
+            <input type="text" id="msg-input" placeholder="Secure transmission..." onkeypress="if(event.key==='Enter')kirim()">
+            <button class="btn-send" onclick="kirim()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isLoginMode = true;
+    let user = null;
+    let target = "rafzdev";
+    const ADMIN_U = "rafzdev";
+    const ADMIN_P = "adminkece123";
+
+    function toggleAuth() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-title').innerText = isLoginMode ? "RAFZMIN" : "ENROLL";
+        document.getElementById('btn-label').innerText = isLoginMode ? "AUTHENTICATE" : "CREATE IDENTITY";
+        document.getElementById('toggle-label').innerText = isLoginMode ? "Register" : "Login";
+    }
+
+    function handleAuth() {
+        const u = document.getElementById('username').value.trim();
+        const p = document.getElementById('password').value;
+        let accs = JSON.parse(localStorage.getItem('dark_accs') || "[]");
+
+        if(isLoginMode) {
+            if(u === ADMIN_U && p === ADMIN_P) { user = u; showInbox(); }
+            else {
+                let found = accs.find(a => a.u === u && a.p === p);
+                if(found) { user = u; showChat(ADMIN_U); } else { alert("ACCESS DENIED"); }
+            }
+        } else {
+            if(u.length !== 10) return alert("Must be exactly 10 characters.");
+            if(accs.find(a => a.u === u)) return alert("Akun ini sudah ada silahkan buat akun lain");
+            const pwRegex = /^[a-zA-Z].*[\d][\W_]$/; 
+            if(!pwRegex.test(p)) return alert("Password: Start Letter, End Number+Symbol.");
+            accs.push({u, p});
+            localStorage.setItem('dark_accs', JSON.stringify(accs));
+            alert("Selamat anda sudah registrasi silahkan langsung login, dan jangan lupa dengan akun anda, karna itu penting!");
+            toggleAuth();
+        }
+    }
+
+    function showInbox() {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('inbox-screen').classList.add('active');
+        renderInbox();
+    }
+
+    function renderInbox() {
+        const list = document.getElementById('inbox-list');
+        const accs = JSON.parse(localStorage.getItem('dark_accs') || "[]");
+        list.innerHTML = accs.map(a => `
+            <div class="capsule">
+                <input type="checkbox" class="user-select" value="${a.u}" style="margin-right: 15px; cursor:pointer;">
+                <div style="flex:1" onclick="showChat('${a.u}')">
+                    <strong>${a.u}</strong><br><small style="color:var(--accent); font-size:10px;">AUTHORIZED USER</small>
+                </div>
+                <i class="fas fa-user-minus trash-icon" onclick="deleteSingleAccount('${a.u}')"></i>
+            </div>
+        `).join('') || '<p style="text-align:center; color:gray; margin-top:30px; font-size:12px;">NO USERS DETECTED</p>';
+    }
+
+    function toggleSelectAll() {
+        const master = document.getElementById('select-all');
+        document.querySelectorAll('.user-select').forEach(cb => cb.checked = master.checked);
+    }
+
+    function deleteSingleAccount(u) {
+        if(!confirm(`Delete user ${u}?`)) return;
+        let accs = JSON.parse(localStorage.getItem('dark_accs') || "[]");
+        accs = accs.filter(a => a.u !== u);
+        localStorage.setItem('dark_accs', JSON.stringify(accs));
+        renderInbox();
+    }
+
+    function bulkDelete() {
+        const selected = Array.from(document.querySelectorAll('.user-select:checked')).map(cb => cb.value);
+        if(selected.length === 0) return;
+        if(!confirm(`Wipe ${selected.length} accounts?`)) return;
+        let accs = JSON.parse(localStorage.getItem('dark_accs') || "[]");
+        accs = accs.filter(a => !selected.includes(a.u));
+        localStorage.setItem('dark_accs', JSON.stringify(accs));
+        renderInbox();
+    }
+
+    function showChat(name) {
+        target = name;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('chat-screen').classList.add('active');
+        const isAdm = (user === ADMIN_U);
+        document.getElementById('chat-title').innerText = isAdm ? name : "Rafzmin Admin";
+        document.getElementById('back-btn').style.display = isAdm ? "block" : "none";
+        renderMsgs();
+    }
+
+    function backToInbox() { showInbox(); }
+
+    function kirim() {
+        const inp = document.getElementById('msg-input');
+        if(!inp.value.trim()) return;
+        const msgs = JSON.parse(localStorage.getItem('dark_msgs') || "[]");
+        const id = Date.now();
+        msgs.push({ id, from: user, to: target, txt: inp.value });
+        localStorage.setItem('dark_msgs', JSON.stringify(msgs));
+        inp.value = ""; renderMsgs();
+    }
+
+    function deleteMessage(msgId) {
+        let msgs = JSON.parse(localStorage.getItem('dark_msgs') || "[]");
+        msgs = msgs.filter(m => m.id !== msgId);
+        localStorage.setItem('dark_msgs', JSON.stringify(msgs));
+        renderMsgs();
+    }
+
+    function renderMsgs() {
+        const area = document.getElementById('message-area');
+        const msgs = JSON.parse(localStorage.getItem('dark_msgs') || "[]");
+        const filtered = msgs.filter(m => (m.from === user && m.to === target) || (m.from === target && m.to === user));
+        area.innerHTML = filtered.map(m => `
+            <div class="bubble ${m.from === user ? 'msg-me' : 'msg-them'}">
+                ${user === ADMIN_U ? `<div style="color:red; font-size:10px; cursor:pointer; margin-bottom:5px;" onclick="deleteMessage(${m.id})">[DELETE]</div>` : ''}
+                ${m.txt}
+            </div>
+        `).join('');
+        area.scrollTop = area.scrollHeight;
+    }
+</script>
+</body>
+</html>
